@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arquitetura de Lifecycle · Ademicon</title>
+<meta name="description" content="Arquitetura de Lifecycle Marketing da Ademicon — jornadas de leads e clientes, fluxos, gatilhos, segmentação, governança, KPIs e roadmap de implementação.">
+<meta name="theme-color" content="#E30613">
+<meta name="robots" content="noindex">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Arquitetura de Lifecycle · Ademicon">
+<meta property="og:description" content="Blueprint de CRM & Lifecycle: da largada à contemplação.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23E30613'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --red:#E30613;
+    --red-deep:#B00010;
+    --ink:#0E0E0E;
+    --ink-soft:#3F3F3F;
+    --paper:#FFFFFF;
+    --surface:#F5F4F2;
+    --line:#E2E0DB;
+    --maxw:1000px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--paper);color:var(--ink);
+    font-family:"Inter",system-ui,-apple-system,sans-serif;
+    font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 28px}
+
+  /* HERO */
+  .hero{border-bottom:3px solid var(--ink);padding:64px 0 40px}
+  .brandbar{display:flex;align-items:center;gap:12px;margin-bottom:38px}
+  .brandmark{display:inline-flex;align-items:center;gap:9px;font-family:"Archivo";font-weight:800;letter-spacing:.02em;font-size:19px;text-transform:uppercase}
+  .brandmark .dot{width:13px;height:13px;background:var(--red);border-radius:50%;display:inline-block}
+  .brandbar .tag{margin-left:auto;font-family:"IBM Plex Mono";font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);border:1px solid var(--line);padding:5px 10px;border-radius:2px}
+  h1.title{font-family:"Archivo";font-weight:800;font-size:clamp(38px,6.4vw,72px);line-height:1.02;letter-spacing:-.02em;margin:0 0 6px}
+  h1.title .red{color:var(--red)}
+  .kicker{font-family:"IBM Plex Mono";font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--red);margin:0 0 20px;font-weight:600}
+  .thesis{font-size:clamp(18px,2.4vw,22px);line-height:1.45;max-width:46ch;color:var(--ink);margin:26px 0 0;font-weight:500}
+  .thesis strong{background:linear-gradient(transparent 62%, rgba(227,6,19,.18) 0);padding:0 2px}
+  .meta{display:flex;flex-wrap:wrap;gap:22px;margin-top:34px;font-family:"IBM Plex Mono";font-size:12px;color:var(--ink-soft);letter-spacing:.03em}
+  .meta b{color:var(--ink);font-weight:600}
+  .pipe{display:flex;flex-wrap:wrap;margin-top:44px;border:1px solid var(--line);border-radius:3px;overflow:hidden}
+  .pipe .seg{flex:1 1 150px;padding:14px 16px;border-right:1px solid var(--line);background:var(--paper)}
+  .pipe .seg:last-child{border-right:0}
+  .pipe .seg .n{font-family:"IBM Plex Mono";font-size:11px;color:var(--red);font-weight:600;letter-spacing:.1em}
+  .pipe .seg .l{display:block;font-family:"Archivo";font-weight:700;font-size:15px;margin-top:3px}
+  .pipe .seg .d{display:block;font-size:12.5px;color:var(--ink-soft);margin-top:2px;line-height:1.35}
+  .pipe .seg.loop{background:var(--ink)}
+  .pipe .seg.loop .l{color:#fff}
+  .pipe .seg.loop .d{color:#bdbdbd}
+  .pipe .seg.loop .n{color:#ff6b74}
+
+  /* NAV */
+  nav.toc{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  nav.toc .row{display:flex;gap:4px;overflow-x:auto;padding:9px 28px;max-width:var(--maxw);margin:0 auto}
+  nav.toc a{flex:0 0 auto;font-family:"IBM Plex Mono";font-size:11.5px;font-weight:500;color:var(--ink-soft);text-decoration:none;padding:5px 9px;border-radius:2px;letter-spacing:.03em;white-space:nowrap}
+  nav.toc a:hover{color:var(--red);background:var(--surface)}
+  nav.toc a b{color:var(--ink)}
+
+  /* SECTIONS */
+  section{padding:58px 0;border-bottom:1px solid var(--line)}
+  .eyebrow{display:flex;align-items:baseline;gap:14px;margin-bottom:8px}
+  .eyebrow .num{font-family:"IBM Plex Mono";font-weight:600;font-size:13px;color:#fff;background:var(--red);padding:3px 8px;border-radius:2px;letter-spacing:.04em}
+  .eyebrow .lbl{font-family:"IBM Plex Mono";font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft)}
+  h2{font-family:"Archivo";font-weight:800;font-size:clamp(26px,3.4vw,36px);line-height:1.08;letter-spacing:-.015em;margin:2px 0 18px}
+  h3{font-family:"Archivo";font-weight:700;font-size:19px;margin:34px 0 12px;letter-spacing:-.01em}
+  p{margin:0 0 16px;max-width:72ch}
+  .lead{font-size:17.5px;color:var(--ink);max-width:66ch}
+  strong{font-weight:600}
+
+  .prem{display:grid;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:3px;margin-top:26px}
+  .prem .item{background:var(--paper);padding:20px 22px}
+  .prem .item .pn{font-family:"IBM Plex Mono";font-size:12px;color:var(--red);font-weight:600}
+  .prem .item h4{font-family:"Archivo";font-weight:700;font-size:16px;margin:6px 0 6px}
+  .prem .item p{font-size:14.5px;color:var(--ink-soft);margin:0;max-width:none}
+  @media(min-width:720px){.prem{grid-template-columns:1fr 1fr}}
+
+  .note{border-left:3px solid var(--red);background:var(--surface);padding:16px 20px;margin:22px 0;border-radius:0 3px 3px 0;font-size:14.5px}
+  .note b{color:var(--red)}
+  .connect{display:grid;gap:14px;margin-top:20px}
+  .connect .c{border:1px solid var(--line);border-radius:3px;padding:16px 18px}
+  .connect .c .h{font-family:"Archivo";font-weight:700;font-size:14px;text-transform:uppercase;letter-spacing:.04em;margin-bottom:5px}
+  .connect .c .h .arw{color:var(--red)}
+  .connect .c p{margin:0;font-size:14px;color:var(--ink-soft)}
+
+  .diagram{border:1px solid var(--line);border-radius:4px;background:var(--surface);padding:22px 12px;margin:24px 0;overflow-x:auto}
+  .diagram .mermaid{min-width:520px;display:flex;justify-content:center}
+  .dcap{font-family:"IBM Plex Mono";font-size:11px;letter-spacing:.05em;color:var(--ink-soft);text-align:center;margin-top:6px;text-transform:uppercase}
+
+  .tbl{overflow-x:auto;margin:22px 0;border:1px solid var(--line);border-radius:4px}
+  table{border-collapse:collapse;width:100%;min-width:660px;font-size:13.5px}
+  thead th{background:var(--ink);color:#fff;font-family:"Archivo";font-weight:600;text-align:left;padding:11px 14px;font-size:12.5px;letter-spacing:.02em;white-space:nowrap}
+  tbody td{padding:10px 14px;border-top:1px solid var(--line);vertical-align:top;line-height:1.45}
+  tbody tr:nth-child(even){background:var(--surface)}
+  tbody tr:hover{background:#FBEAEB}
+  td:first-child{font-weight:600;color:var(--ink)}
+  .star{color:var(--red);font-weight:700}
+
+  .badge{display:inline-block;font-family:"IBM Plex Mono";font-size:11px;font-weight:600;padding:2px 7px;border-radius:2px;letter-spacing:.02em;white-space:nowrap;line-height:1.5}
+  .badge.crit{background:var(--red);color:#fff}
+  .badge.p0{background:var(--ink);color:#fff}
+  .badge.hi{background:#FBEAEB;color:var(--red-deep);border:1px solid rgba(227,6,19,.3)}
+
+  .phase{display:flex;align-items:center;gap:12px;margin:30px 0 6px}
+  .phase .pill{font-family:"IBM Plex Mono";font-size:11px;font-weight:600;background:var(--red);color:#fff;padding:4px 9px;border-radius:2px;letter-spacing:.05em}
+  .phase .pill.foundation{background:var(--ink)}
+  .phase h3{margin:0}
+
+  .closing{background:var(--ink);color:#fff;border-bottom:none;padding:64px 0 72px}
+  .closing .eyebrow .lbl{color:#9a9a9a}
+  .closing h2{color:#fff}
+  .closing .big{font-family:"Archivo";font-weight:700;font-size:clamp(22px,3vw,30px);line-height:1.35;max-width:32ch;margin:6px 0 0}
+  .closing .big .red{color:#ff5460}
+  .closing p{color:#c8c8c8;max-width:66ch}
+  .closing .diagram{background:#161616;border-color:#2a2a2a}
+  .closing .dcap{color:#8a8a8a}
+
+  footer{padding:30px 0 46px;font-family:"IBM Plex Mono";font-size:11.5px;color:var(--ink-soft);letter-spacing:.03em}
+  footer .dot{color:var(--red)}
+
+  @media (prefers-reduced-motion:no-preference){
+    .reveal{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
+    .reveal.in{opacity:1;transform:none}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="brandbar">
+      <span class="brandmark"><span class="dot"></span>Ademicon</span>
+      <span class="tag">Growth Marketing · Lifecycle</span>
+    </div>
+    <p class="kicker">Arquitetura de CRM &amp; Lifecycle — v1.0</p>
+    <h1 class="title">Da largada <span class="red">à</span><br>contemplação<span class="red">.</span></h1>
+    <p class="thesis">Aqui a venda não é a linha de chegada — é a largada de uma relação que dura anos. Esta é a arquitetura que transforma <strong>leads e mídia de marca</strong> em consorciados que ficam, são contemplados, voltam e indicam.</p>
+
+    <div class="pipe">
+      <div class="seg"><span class="n">JORNADA 01</span><span class="l">Leads</span><span class="d">Growth e CRM automatizam a qualificação</span></div>
+      <div class="seg"><span class="n">PONTE</span><span class="l">Comercial</span><span class="d">Consultor e Inside Sales fecham a venda</span></div>
+      <div class="seg"><span class="n">JORNADA 02</span><span class="l">Clientes</span><span class="d">Onboarding, retenção e contemplação</span></div>
+      <div class="seg loop"><span class="n">LOOP</span><span class="l">Expansão</span><span class="d">Nova cota e indicação realimentam o topo</span></div>
+    </div>
+
+    <div class="meta">
+      <span><b>Escopo</b> — Jornada de Leads + Jornada de Clientes</span>
+      <span><b>Base</b> — HubSpot · GTM · App</span>
+      <span><b>Leitura</b> — executiva &amp; operacional</span>
+    </div>
+  </div>
+</header>
+
+<nav class="toc">
+  <div class="row">
+    <a href="#premissas"><b>Premissas</b></a>
+    <a href="#s1"><b>01</b> Arquitetura</a>
+    <a href="#s2"><b>02</b> Jornada Leads</a>
+    <a href="#s3"><b>03</b> Fluxos Leads</a>
+    <a href="#s4"><b>04</b> Jornada Clientes</a>
+    <a href="#s5"><b>05</b> Fluxos Clientes</a>
+    <a href="#s6"><b>06</b> Gatilhos</a>
+    <a href="#s7"><b>07</b> Segmentação</a>
+    <a href="#s8"><b>08</b> Governança</a>
+    <a href="#s9"><b>09</b> KPIs</a>
+    <a href="#s10"><b>10</b> Roadmap</a>
+    <a href="#final"><b>→</b> Consolidado</a>
+  </div>
+</nav>
+
+<section id="premissas" class="reveal">
+  <div class="wrap">
+    <div class="eyebrow"><span class="lbl">Ponto de partida</span></div>
+    <h2>Cinco coisas do nosso negócio que mudam tudo</h2>
+    <p class="lead">Antes de desenhar um único fluxo: consórcio não é e-commerce nem SaaS. Se a gente copiar um Lifecycle de outro setor, erra o alvo. Estas cinco premissas guiam cada decisão daqui pra frente.</p>
+
+    <div class="prem">
+      <div class="item"><span class="pn">01</span><h4>A venda é a largada, não a chegada</h4><p>A adesão à cota abre uma relação de 50 a 240 meses. O churn que importa não é "não recomprar" — é a desistência da cota ao longo dos anos. Reter pesa mais que adquirir.</p></div>
+      <div class="item"><span class="pn">02</span><h4>A contemplação é o momento mágico</h4><p>Por sorteio ou lance, é o pico de satisfação, o gatilho natural de indicação e a janela de cross-sell. A jornada inteira do cliente aponta pra esse momento — e o aproveita quando chega.</p></div>
+      <div class="item"><span class="pn">03</span><h4>Existe uma camada humana obrigatória</h4><p>Quem fecha é o consultor. O Lifecycle não automatiza a venda: ele entrega o lead certo, pro consultor certo, na hora certa — e mede o que aconteceu depois. É exatamente aqui que a medição quebra hoje.</p></div>
+      <div class="item"><span class="pn">04</span><h4>Somos regulados (Bacen / ABAC)</h4><p>Não dá pra prometer data de contemplação nem "cota contemplada". A comunicação educa sobre probabilidade e estratégia de lance — nunca vende resultado garantido.</p></div>
+      <div class="item"><span class="pn">05</span><h4>O CRM ainda está amadurecendo</h4><p>HubSpot pouco maduro, conversão sem medição confiável, fluxos quebrados por mexidas antigas. A ordem é clara: higienizar e instrumentar antes de sofisticar. Fluxo simples com dado bom vale mais que fluxo avançado sobre dado sujo.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="s1" class="reveal">
+  <div class="wrap">
+    <div class="eyebrow"><span class="num">01</span><span class="lbl">Arquitetura Geral</span></div>
+    <h2>Três jornadas, uma engrenagem só</h2>
+    <p class="lead">Leads, Comercial e Clientes não são silos — são elos de uma mesma esteira, com a camada humana costurando o meio.</p>
+
+    <div class="diagram">
+      <pre class="mermaid">
+flowchart LR
+    subgraph L["JORNADA DE LEADS · Growth e CRM"]
+        V[Visitante] --> LD[Lead] --> LE[Lead Engajado] --> LQ[Lead Qualificado - MQL]
+    end
+    subgraph C["JORNADA COMERCIAL · Consultor e Inside Sales"]
+        SQL[SAL / SQL] --> SIM[Simulacao] --> AGD[Agendamento] --> NEG[Negociacao] --> VEN[Venda - Adesao]
+    end
+    subgraph CL["JORNADA DE CLIENTES · Lifecycle e CRM"]
+        ON[Onboarding] --> AT[Cliente Ativo] --> CT[Contemplacao] --> EX[Expansao e Indicacao]
+    end
+    LQ -->|handoff com SLA| SQL
+    VEN -->|dado da venda| ON
+    CT -.->|nova cota| SQL
+    EX -.->|indicacao vira lead| V
+    NEG -.->|perdido / frio| RE[Reengajamento]
+    RE -.-> LE
+      </pre>
+      <div class="dcap">Fig. 1 — Fluxo macro das três jornadas</div>
+    </div>
+
+    <div class="connect">
+      <div class="c"><div class="h">Leads <span class="arw">→</span> Comercial</div><p>A passagem de MQL pro consultor é o ponto mais crítico e o mais mal medido hoje. Precisa de SLA de contato, roteamento por região e — principalmente — o resultado voltando pro CRM. Sem esse retorno, nada depois é mensurável.</p></div>
+      <div class="c"><div class="h">Comercial <span class="arw">→</span> Clientes</div><p>A adesão dispara o onboarding sozinha. Produto, valor da carta, consultor e origem precisam fluir pro CRM pra segmentar todo o pós-venda.</p></div>
+      <div class="c"><div class="h">Clientes <span class="arw">→</span> Topo (loop)</div><p>Contemplação e satisfação alta voltam pro topo como nova cota e indicação — leads quentes que derrubam o CAC ao longo do tempo. Esse loop é o motor de eficiência do funil.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="s2" class="reveal">
+  <div class="wrap">
+    <div class="eyebrow"><span class="num">02</span><span class="lbl">Jornada de Leads</span></div>
+    <h2>Do visitante ao lead pronto pra venda</h2>
+
+    <div class="diagram">
+      <pre class="mermaid">
+flowchart TD
+    VIS[Visitante] --> LEAD[Lead] --> ENG[Lead Engajado] --> QUAL[Lead Qualificado - MQL]
+    QUAL --> SIMI[Simulacao Iniciada]
+    SIMI -->|conclui| AGDI[Agendamento Iniciado]
+    SIMI -->|abandona| SIMA[Simulacao Abandonada]
+    AGDI -->|abandona| AGDA[Agendamento Abandonado]
+    SIMA --> REENG[Reengajamento]
+    AGDA --> REENG
+    ENG -->|sem interacao| FRIO[Lead Frio] --> INAT[Lead Inativo] --> PERD[Lead Perdido]
+    REENG -->|reaquece| ENG
+      </pre>
+      <div class="dcap">Fig. 2 — Estágios do funil de leads</div>
+    </div>
+
+    <div class="tbl"><table>
+      <thead><tr><th>Etapa</th><th>Objetivo</th><th>Gatilho (entrada)</th><th>Saída</th><th>Canais</th><th>Frequência</th><th>Exclusão</th></tr></thead>
+      <tbody>
+        <tr><td>Visitante</td><td>Capturar identidade</td><td>Visita ao site/LP</td><td>Vira lead ao converter</td><td>Site, retargeting, paid</td><td>On-site / ads</td><td>Já é lead ou cliente</td></tr>
+        <tr><td>Lead</td><td>Ativar 1º engajamento</td><td>Preencheu form / baixou material</td><td>Engaja</td><td>E-mail, WhatsApp</td><td>Boas-vindas D0–D3</td><td>Opt-out; já cliente</td></tr>
+        <tr><td>Lead Engajado</td><td>Educar e criar intenção</td><td>Abriu/clicou 1+ e-mail</td><td>Vira MQL por score</td><td>E-mail, WhatsApp, push</td><td>1–2x/semana</td><td>Score baixo persistente</td></tr>
+        <tr><td>Lead Qualificado (MQL)</td><td>Passar ao comercial</td><td>Atingiu score / pediu contato</td><td>Handoff ao consultor</td><td>Humano + CRM</td><td>Imediato (SLA)</td><td>Sem fit de região/produto</td></tr>
+        <tr><td>Simulação iniciada</td><td>Converter intenção em número</td><td>Abriu simulador</td><td>Conclui ou abandona</td><td>Site, e-mail, WhatsApp</td><td>Evento</td><td>—</td></tr>
+        <tr><td>Simulação abandonada</td><td>Recuperar alta intenção</td><td>Iniciou e não concluiu</td><td>Retoma ou esfria</td><td>WhatsApp, e-mail, retarget</td><td>3 toques em 72h</td><td>Concluiu; virou SQL</td></tr>
+        <tr><td>Agendamento iniciado</td><td>Confirmar reunião</td><td>Clicou em agendar</td><td>Comparece ou abandona</td><td>WhatsApp, e-mail, SMS</td><td>Evento</td><td>—</td></tr>
+        <tr><td>Agendamento abandonado</td><td>Recuperar reunião</td><td>Iniciou e não confirmou</td><td>Reagenda ou esfria</td><td>WhatsApp, e-mail, consultor</td><td>2 toques em 48h</td><td>Agendou</td></tr>
+        <tr><td>Reengajamento</td><td>Reaquecer intenção</td><td>Frio recente com histórico</td><td>Volta a engajar</td><td>E-mail, WhatsApp, paid</td><td>Pulsos quinzenais</td><td>Reengajou; opt-out</td></tr>
+        <tr><td>Lead frio</td><td>Manter presença leve</td><td>Sem interação 30–60d</td><td>Reengaja ou inativa</td><td>E-mail educativo</td><td>Mensal</td><td>—</td></tr>
+        <tr><td>Lead inativo</td><td>Última tentativa</td><td>Sem interação 60–90d</td><td>Reativa ou some</td><td>E-mail, WhatsApp</td><td>Sunset 2–3 toques</td><td>—</td></tr>
+        <tr><td>Lead perdido</td><td>Higienizar base</td><td>90d+ pós-sunset</td><td>Suprimido</td><td>—</td><td>—</td><td>Preserva consentimento</td></tr>
+      </tbody>
+    </table></div>
+
+    <div class="note"><b>Dependência nº 1.</b> "Simulação" e "Agendamento" (iniciado/abandonado) só funcionam com eventos confiáveis saindo do simulador da Garupa e da agenda pro HubSpot via GTM/API. Sem isso, os fluxos de maior ROI rodam cegos.</div>
+  </div>
+</section>
+
+<section id="s3" class="reveal">
+  <div class="wrap">
+    <div class="eyebrow"><span class="num">03</span><span class="lbl">Fluxos de Leads</span></div>
+    <h2>O que dispara, quando e por quê</h2>
+    <p class="lead">A <span class="star">estrela ★</span> marca os quick wins de maior retorno: alta intenção, esforço baixo-médio, impacto direto na conversão.</p>
+
+    <div class="tbl"><table>
+      <thead><tr><th>Fluxo</th><th>Objetivo</th><th>Dispara quando</th><th>Segmentação</th><th>E-mails</th><th>Intervalo</th><th>CTA</th><th>Encerra quando</th></tr></thead>
+      <tbody>
+        <tr><td>Boas-vindas</td><td>Ativar e alinhar expectativa</td><td>Novo lead</td><td>Produto de interesse</td><td>3</td><td>D0, D2, D5</td><td>Simular agora</td><td>Simulou / SQL</td></tr>
+        <tr><td>Educação: o que é consórcio</td><td>Quebrar desconhecimento</td><td>Lead sem familiaridade</td><td>Perfil iniciante</td><td>4</td><td>3–4 dias</td><td>Ver como funciona</td><td>Engajou / SQL</td></tr>
+        <tr><td>Como funciona a Ademicon</td><td>Autoridade e confiança</td><td>Lead engajado</td><td>Todos</td><td>3</td><td>4 dias</td><td>Falar com consultor</td><td>SQL</td></tr>
+        <tr><td>Quebra de objeções</td><td>Neutralizar medo, prazo, taxa</td><td>Clicou mas não avançou</td><td>Objeção por clique</td><td>4</td><td>4 dias</td><td>Simular / agendar</td><td>Avançou</td></tr>
+        <tr><td>Comparativo com financiamento</td><td>Mostrar economia de juros</td><td>Interesse imóvel/veículo</td><td>Produto</td><td>2</td><td>4 dias</td><td>Simular economia</td><td>Simulou</td></tr>
+        <tr><td>Cases de sucesso</td><td>Prova social</td><td>Lead morno</td><td>Produto/objetivo</td><td>3</td><td>5 dias</td><td>Quero o mesmo</td><td>Engajou / SQL</td></tr>
+        <tr><td>Benefícios e usos do crédito</td><td>Ampliar percepção de valor</td><td>Lead engajado</td><td>Objetivo do consórcio</td><td>3</td><td>5 dias</td><td>Ver possibilidades</td><td>SQL</td></tr>
+        <tr><td>Trilha Imóveis</td><td>Aprofundar intenção</td><td>Interesse = imóveis</td><td>Faixa de crédito</td><td>4</td><td>4 dias</td><td>Simular imóvel</td><td>SQL</td></tr>
+        <tr><td>Trilha Veículos</td><td>Aprofundar intenção</td><td>Interesse = veículos</td><td>Faixa de crédito</td><td>4</td><td>4 dias</td><td>Simular veículo</td><td>SQL</td></tr>
+        <tr><td>Trilha Investimento</td><td>Consórcio como investimento</td><td>Perfil investidor</td><td>Faixa alta</td><td>4</td><td>4 dias</td><td>Falar com especialista</td><td>SQL</td></tr>
+        <tr><td><span class="star">★</span> Simulação abandonada</td><td>Recuperar alta intenção</td><td>Iniciou, não concluiu</td><td>Produto + valor</td><td>3 multicanal</td><td>H+1, H+24, H+72</td><td>Retomar simulação</td><td>Concluiu / SQL</td></tr>
+        <tr><td><span class="star">★</span> Agendamento abandonado</td><td>Recuperar reunião</td><td>Iniciou, não confirmou</td><td>Consultor/região</td><td>2 + WhatsApp</td><td>H+2, H+48</td><td>Confirmar horário</td><td>Agendou</td></tr>
+        <tr><td>No-show</td><td>Reagendar</td><td>Faltou à reunião</td><td>Consultor</td><td>2</td><td>H+2, D+2</td><td>Reagendar</td><td>Reagendou</td></tr>
+        <tr><td>Lead sem interação</td><td>Manter presença</td><td>Sem abertura 30–60d</td><td>Recência</td><td>3</td><td>Quinzenal</td><td>Conteúdo útil</td><td>Reengajou</td></tr>
+        <tr><td>Reengajamento</td><td>Reaquecer</td><td>Histórico + esfriou</td><td>Interesse original</td><td>3</td><td>Quinzenal</td><td>Nova simulação</td><td>Reengajou</td></tr>
+        <tr><td>Reativação / Winback</td><td>Última chance</td><td>60–90d sem interação</td><td>Todos</td><td>2–3</td><td>5–7 dias</td><td>Ainda faz sentido?</td><td>Reativou ou suprime</td></tr>
+        <tr><td>Recuperação de oportunidade</td><td>Resgatar negócio parado</td><td>SQL travado &gt; X dias</td><td>Estágio comercial</td><td>Alerta + 2 e-mails</td><td>Por estágio</td><td>Retomar contato</td><td>Avançou ou perdido</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section id="s4" class="reveal">
+  <div class="wrap">
+    <div class="eyebrow"><span class="num">04</span><span class="lbl">Jornada de Clientes</span></div>
+    <h2>Da adesão à indicação</h2>
+
+    <div class="diagram">
+      <pre class="mermaid">
+flowchart TD
+    NC[Novo Cliente] --> ONB[Onboarding 0-30d] --> D90[Primeiros 90 dias] --> ATIVO[Cliente Ativo]
+    ATIVO --> BAIXA[Baixa Interacao] -->|risco| RISCO[Risco de Desistencia]
+    RISCO -->|recupera| ATIVO
+    RISCO -->|perde| CANC[Cancelamento]
+    ATIVO --> PROX[Proximo da Contemplacao] --> CONT[Contemplado] --> DOC[Uso do Credito e Documentacao] --> PROMO[Cliente Promotor]
+    PROMO --> UPS[Cross e Up-sell - Nova Cota]
+    PROMO --> IND[Indicacao]
+    ATIVO --> ENC[Encerrando Relacionamento]
+      </pre>
+      <div class="dcap">Fig. 3 — Ciclo de vida do consorciado</div>
+    </div>
+
+    <div class="tbl"><table>
+      <thead><tr><th>Etapa</th><th>Objetivo</th><th>Gatilho</th><th>Saída</th><th>Canais</th><th>Frequência</th></tr></thead>
+      <tbody>
+        <tr><td>Novo cliente</td><td>Confirmar boa decisão</td><td>Adesão registrada</td><td>Entra no onboarding</td><td>E-mail, WhatsApp, app</td><td>D0</td></tr>
+        <tr><td>Onboarding (0–30d)</td><td>Ensinar a operar a cota</td><td>D0 pós-venda</td><td>Entende assembleia/lance/pagamento</td><td>E-mail, WhatsApp, app</td><td>4–5 toques / 30d</td></tr>
+        <tr><td>Primeiros 90 dias</td><td>Consolidar hábito de pagar</td><td>Fim do onboarding</td><td>Ativo saudável</td><td>E-mail, app, push</td><td>Quinzenal</td></tr>
+        <tr><td>Cliente ativo</td><td>Manter engajamento e adimplência</td><td>Pagamentos em dia</td><td>Segue no ciclo</td><td>App, e-mail</td><td>Mensal</td></tr>
+        <tr><td>Baixa interação</td><td>Detectar risco cedo</td><td>Sem login/abertura</td><td>Recupera ou vira risco</td><td>Push, WhatsApp</td><td>Por sinal</td></tr>
+        <tr><td><span class="star">★</span> Risco de desistência</td><td>Evitar cancelamento</td><td>Atraso / sinais</td><td>Recupera ou cancela</td><td>Consultor + WhatsApp + e-mail</td><td>Imediato</td></tr>
+        <tr><td>Próximo da contemplação</td><td>Preparar e estimular lance</td><td>Histórico do grupo</td><td>Contemplado</td><td>E-mail, app, consultor</td><td>Por assembleia</td></tr>
+        <tr><td><span class="star">★</span> Contemplado</td><td>Celebrar e guiar uso do crédito</td><td>Evento de contemplação</td><td>Usa crédito</td><td>WhatsApp, e-mail, consultor</td><td>Imediato + follow</td></tr>
+        <tr><td>Uso do crédito / documentação</td><td>Reduzir atrito burocrático</td><td>Contemplação</td><td>Crédito utilizado</td><td>E-mail, app, consultor</td><td>Por etapa</td></tr>
+        <tr><td>Cliente promotor</td><td>Capitalizar o pico de satisfação</td><td>NPS alto / contemplado</td><td>Indica ou recompra</td><td>E-mail, WhatsApp</td><td>Pós-contemplação</td></tr>
+        <tr><td>Potencial cross/up-sell</td><td>Nova cota / crédito maior</td><td>Contemplado ou perfil apto</td><td>Nova adesão</td><td>Consultor + CRM</td><td>Janela pós-contemplação</td></tr>
+        <tr><td>Encerrando relacionamento</td><td>Reter ou encerrar bem</td><td>Pedido de saída</td><td>Retido ou winback</td><td>Consultor + e-mail</td><td>Por evento</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section id="s5" class="reveal">
+  <div class="wrap">
+    <div class="eyebrow"><span class="num">05</span><span class="lbl">Fluxos de Clientes</span></div>
+    <h2>O relacionamento que segura a cota</h2>
+
+    <div class="tbl"><table>
+      <thead><tr><th>Fluxo</th><th>Objetivo</th><th>Dispara quando</th><th>Comunicações</th><th>Canais</th><th>KPI-alvo</th></tr></thead>
+      <tbody>
+        <tr><td>Boas-vindas + confirmação</td><td>Reduzir arrependimento</td><td>Adesão D0</td><td>1–2</td><td>WhatsApp, e-mail</td><td>Ativação do onboarding</td></tr>
+        <tr><td><span class="star">★</span> Onboarding da cota</td><td>Ensinar assembleia, lance, pagamento, app</td><td>D0–D30</td><td>4–5</td><td>E-mail, WhatsApp, app</td><td>Adimplência 90d, desistência ↓</td></tr>
+        <tr><td>Como usar o consórcio</td><td>Autonomia do cliente</td><td>Pós-onboarding</td><td>3</td><td>E-mail, app</td><td>Uso do app</td></tr>
+        <tr><td>Educação financeira</td><td>Valor contínuo, menos churn</td><td>Cliente ativo</td><td>Mensal leve</td><td>E-mail, app</td><td>Engajamento, NPS</td></tr>
+        <tr><td>Status da cota</td><td>Transparência (grupo, saldo, posição)</td><td>Ciclo mensal</td><td>Recorrente</td><td>App, e-mail, push</td><td>Login, retenção</td></tr>
+        <tr><td>Entendendo assembleias</td><td>Reduzir ansiedade e desistência</td><td>Antes de cada assembleia</td><td>Por assembleia</td><td>Push, e-mail</td><td>Consciência</td></tr>
+        <tr><td><span class="star">★</span> Estratégia de lance</td><td>Mais contemplação = mais retenção</td><td>Cliente apto a lance</td><td>2–3</td><td>E-mail, app, consultor</td><td>Uso de lance, contemplação</td></tr>
+        <tr><td><span class="star">★</span> Contemplação</td><td>Celebrar e apontar próximos passos</td><td>Evento de contemplação</td><td>3–4</td><td>WhatsApp, e-mail, consultor</td><td>NPS, uso do crédito</td></tr>
+        <tr><td>Documentação</td><td>Reduzir atrito na liberação</td><td>Pós-contemplação</td><td>Por etapa</td><td>E-mail, app, consultor</td><td>Tempo até uso do crédito</td></tr>
+        <tr><td><span class="star">★</span> Régua de pagamento / dunning</td><td>Menos inadimplência e cancelamento</td><td>Vencimento / atraso</td><td>Lembrete + dunning</td><td>WhatsApp, SMS, e-mail</td><td>Inadimplência ↓</td></tr>
+        <tr><td>Cross-sell (nova cota)</td><td>Expandir LTV</td><td>Contemplado / apto</td><td>2–3</td><td>Consultor + e-mail</td><td>Nova adesão, LTV</td></tr>
+        <tr><td>Up-sell (crédito maior)</td><td>Aumentar ticket</td><td>Sinais de capacidade</td><td>2</td><td>Consultor</td><td>Receita por cliente</td></tr>
+        <tr><td><span class="star">★</span> Programa de indicação</td><td>CAC baixo, leads quentes</td><td>NPS alto / contemplado</td><td>Recorrente</td><td>E-mail, WhatsApp, app</td><td>Indicações, CAC</td></tr>
+        <tr><td>Datas comemorativas / aniversário</td><td>Relacionamento</td><td>Data</td><td>1</td><td>E-mail, WhatsApp</td><td>Sentimento de marca</td></tr>
+        <tr><td>NPS</td><td>Medir e acionar</td><td>Marcos (30d, contemplação, semestral)</td><td>1 + follow</td><td>E-mail, app</td><td>NPS, recuperação</td></tr>
+        <tr><td>CSAT transacional</td><td>Medir momentos-chave</td><td>Pós-atendimento/evento</td><td>1</td><td>E-mail, WhatsApp</td><td>CSAT</td></tr>
+        <tr><td>Reativação</td><td>Trazer de volta ao app</td><td>Inatividade</td><td>2–3</td><td>Push, WhatsApp</td><td>Reengajamento</td></tr>
+        <tr><td>Winback</td><td>Reter ou reconquistar</td><td>Pedido de saída</td><td>2</td><td>Consultor + e-mail</td><td>Retenção</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section id="s6" class="reveal">
+  <div class="wrap">
+    <div class="eyebrow"><span class="num">06</span><span class="lbl">Matriz de Gatilhos</span></div>
+    <h2>Todo evento tem um destino</h2>
+
+    <div class="tbl"><table>
+      <thead><tr><th>Evento</th><th>Fluxo iniciado</th><th>Canal</th><th>Prioridade</th><th>Objetivo</th></tr></thead>
+      <tbody>
+        <tr><td>Preencheu formulário</td><td>Boas-vindas Lead</td><td>E-mail + WhatsApp</td><td>Alta</td><td>Ativação</td></tr>
+        <tr><td>Baixou material</td><td>Nurturing por tema</td><td>E-mail</td><td>Média</td><td>Educação</td></tr>
+        <tr><td>Simulação iniciada</td><td>Marca alta intenção</td><td>—</td><td>Alta</td><td>Qualificação</td></tr>
+        <tr><td><span class="star">★</span> Simulação abandonada</td><td>Recuperação de simulação</td><td>WhatsApp + e-mail + retarget</td><td>Crítica</td><td>Conversão</td></tr>
+        <tr><td>Concluiu simulação</td><td>Handoff / qualificação</td><td>Consultor + CRM</td><td>Crítica</td><td>Passagem comercial</td></tr>
+        <tr><td>Agendamento iniciado</td><td>Confirmação</td><td>WhatsApp + SMS</td><td>Alta</td><td>Comparecimento</td></tr>
+        <tr><td><span class="star">★</span> Agendamento abandonado</td><td>Recuperação de agendamento</td><td>WhatsApp + e-mail</td><td>Alta</td><td>Conversão</td></tr>
+        <tr><td>No-show</td><td>Reagendamento</td><td>WhatsApp + consultor</td><td>Alta</td><td>Recuperação</td></tr>
+        <tr><td>Clique de alto interesse</td><td>Aceleração de trilha</td><td>E-mail</td><td>Média</td><td>Velocidade</td></tr>
+        <tr><td>Atingiu lead score (MQL)</td><td>Handoff ao consultor</td><td>CRM + humano</td><td>Crítica</td><td>Conversão</td></tr>
+        <tr><td>Sem abertura 30–60d</td><td>Reengajamento</td><td>E-mail</td><td>Baixa</td><td>Reaquecer</td></tr>
+        <tr><td>Sem interação 90d+</td><td>Sunset / higienização</td><td>E-mail</td><td>Baixa</td><td>Saúde da base</td></tr>
+        <tr><td>Venda realizada (adesão)</td><td>Onboarding cliente</td><td>WhatsApp + e-mail</td><td>Crítica</td><td>Retenção</td></tr>
+        <tr><td>Vencimento próximo</td><td>Lembrete de pagamento</td><td>WhatsApp + SMS</td><td>Alta</td><td>Adimplência</td></tr>
+        <tr><td><span class="star">★</span> Atraso de pagamento</td><td>Dunning + alerta consultor</td><td>WhatsApp + SMS + humano</td><td>Crítica</td><td>Anti-cancelamento</td></tr>
+        <tr><td>Assembleia próxima</td><td>Comunicação de assembleia</td><td>Push + e-mail</td><td>Média</td><td>Transparência</td></tr>
+        <tr><td><span class="star">★</span> Contemplação</td><td>Celebração + uso do crédito</td><td>WhatsApp + consultor</td><td>Crítica</td><td>NPS, cross-sell</td></tr>
+        <tr><td>Crédito utilizado</td><td>Pós-uso + indicação</td><td>E-mail + WhatsApp</td><td>Alta</td><td>Indicação</td></tr>
+        <tr><td>Inatividade no app</td><td>Reativação</td><td>Push + WhatsApp</td><td>Baixa</td><td>Engajamento</td></tr>
+        <tr><td><span class="star">★</span> NPS alto (promotor)</td><td>Indicação + review</td><td>E-mail + WhatsApp</td><td>Alta</td><td>Growth loop</td></tr>
+        <tr><td>NPS baixo (detrator)</td><td>Recuperação (alerta humano)</td><td>Consultor + e-mail</td><td>Crítica</td><td>Retenção</td></tr>
+        <tr><td>Pedido de cancelamento</td><td>Winback / retenção</td><td>Consultor</td><td>Crítica</td><td>Retenção</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section id="s7" class="reveal">
+  <div class="wrap">
+    <div class="eyebrow"><span class="num">07</span><span class="lbl">Segmentação</span></div>
+    <h2>Cinco eixos, começando pelo barato</h2>
+    <p class="lead">Nem toda segmentação custa o mesmo dado. Começamos pelos eixos que destravam personalização com o menor esforço — RFV/LTV entram só na Fase 3.</p>
+
+    <div class="tbl"><table>
+      <thead><tr><th>Eixo</th><th>Dimensões</th><th>Maturidade</th></tr></thead>
+      <tbody>
+        <tr><td>Perfil e intenção</td><td>Produto de interesse; objetivo; valor pretendido; comprador vs investidor</td><td>MVP via form → Evolução (inferido)</td></tr>
+        <tr><td>Origem</td><td>Origem do lead; canal; campanha; consultor/franquia; região/UF</td><td>MVP se UTMs e roteamento estiverem limpos</td></tr>
+        <tr><td>Estágio e ciclo</td><td>Estágio do funil; lead vs cliente; tempo no estágio; próximo de contemplação</td><td>MVP (funil) → Evolução (probabilidade)</td></tr>
+        <tr><td>Comportamento</td><td>Recência, frequência, engajamento; simulação/agendamento; lead score</td><td>MVP básico → Evolução (score preditivo)</td></tr>
+        <tr><td>Valor (RFV/LTV)</td><td>Valor da carta; nº de cotas; adimplência; potencial de cross-sell; LTV</td><td>Evolução (exige dado de venda/pagamento)</td></tr>
+      </tbody>
+    </table></div>
+    <div class="note"><b>Por onde começar.</b> Produto de interesse + Origem + Estágio do funil. É o trio que mais personaliza pelo menor custo de dado.</div>
+  </div>
+</section>
+
+<section id="s8" class="reveal">
+  <div class="wrap">
+    <div class="eyebrow"><span class="num">08</span><span class="lbl">Governança</span></div>
+    <h2>Sem regra, o CRM vira spam</h2>
+    <p class="lead">Amadurecer o CRM sem governança derruba entregabilidade e queima a base. Estas regras seguram a mão.</p>
+
+    <div class="tbl"><table>
+      <thead><tr><th>Regra</th><th>Definição proposta (ajustável)</th></tr></thead>
+      <tbody>
+        <tr><td>Prioridade entre fluxos</td><td>Transacional/comercial &gt; retenção/anti-churn &gt; nurturing &gt; relacionamento. O de maior prioridade suprime o de menor.</td></tr>
+        <tr><td>Supressão global</td><td>Fora de campanha: em negociação ativa, detrator em recuperação, inadimplente em dunning, opt-out, hard bounce.</td></tr>
+        <tr><td>Limite de frequência</td><td>Máx. 3–4 e-mails/semana e 1/dia por contato, somando todos os fluxos. WhatsApp só transacional/alta intenção, com opt-in.</td></tr>
+        <tr><td>Prioridade de canal</td><td>Urgente → WhatsApp/SMS; nutrição → e-mail; contextual → push/app. Nunca o mesmo conteúdo em 2 canais na mesma janela.</td></tr>
+        <tr><td>Critérios de pausa</td><td>Automação pausa quando o consultor assume o contato ou quando abre um ticket de suporte.</td></tr>
+        <tr><td>Critérios de saída</td><td>Objetivo atingido, opt-out, mudança de estágio ou fim da régua.</td></tr>
+        <tr><td>Reentrada</td><td>Só após carência (ex.: 30d) e com o gatilho reocorrendo. Nunca reentrada imediata no mesmo fluxo.</td></tr>
+        <tr><td>Compliance (Bacen/ABAC/LGPD)</td><td>Nunca prometer data/garantia de contemplação. Base legal e opt-in registrados. Descadastro em todo envio.</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section id="s9" class="reveal">
+  <div class="wrap">
+    <div class="eyebrow"><span class="num">09</span><span class="lbl">KPIs</span></div>
+    <h2>O que cada fluxo tem que provar</h2>
+    <p class="lead"><strong>Saúde geral:</strong> entregabilidade, open rate, CTR, CTOR, opt-out e reclamação de spam. Por bloco, o que importa é o número de negócio:</p>
+
+    <div class="tbl"><table>
+      <thead><tr><th>Bloco de fluxo</th><th>KPI primário</th><th>KPIs secundários</th></tr></thead>
+      <tbody>
+        <tr><td>Boas-vindas / educação</td><td>Taxa de ativação</td><td>Open, CTR, avanço a MQL</td></tr>
+        <tr><td>Nurturing / trilhas</td><td>Conversão a MQL</td><td>CTOR, velocidade no estágio</td></tr>
+        <tr><td><span class="star">★</span> Simulação abandonada</td><td>Simulações recuperadas</td><td>Conversão a agendamento, receita influenciada</td></tr>
+        <tr><td>Agendamento / no-show</td><td>Reuniões recuperadas</td><td>Comparecimento, venda</td></tr>
+        <tr><td>Handoff MQL → consultor</td><td>Contato dentro do SLA</td><td>MQL→SAL→venda, tempo até 1º contato</td></tr>
+        <tr><td>Reengajamento / winback</td><td>Taxa de reativação</td><td>Custo de reaquisição evitado</td></tr>
+        <tr><td><span class="star">★</span> Onboarding cliente</td><td>Adimplência 90d / desistência ↓</td><td>Uso do app, CSAT onboarding</td></tr>
+        <tr><td><span class="star">★</span> Régua de pagamento / dunning</td><td>Inadimplência ↓ / cancelamento ↓</td><td>Recuperação de atraso</td></tr>
+        <tr><td>Lance / assembleia</td><td>Uso de lance, contemplação</td><td>Retenção, NPS</td></tr>
+        <tr><td><span class="star">★</span> Contemplação</td><td>NPS pós-contemplação</td><td>Tempo até uso do crédito, cross-sell</td></tr>
+        <tr><td>Cross / Up-sell</td><td>Nova adesão / receita por cliente</td><td>LTV, cotas por cliente</td></tr>
+        <tr><td><span class="star">★</span> Indicação</td><td>Indicações / CAC de indicação</td><td>Conversão de indicados, % receita indicada</td></tr>
+        <tr><td>NPS / CSAT</td><td>NPS, CSAT</td><td>Recuperação de detratores</td></tr>
+        <tr><td>Reativação cliente</td><td>Reengajamento no app</td><td>Retenção</td></tr>
+      </tbody>
+    </table></div>
+    <div class="note"><b>Métrica que justifica a área.</b> Velocidade de conversão, receita influenciada por Lifecycle, retenção de cotas, LTV e — a mais importante — <b>% da receita atribuível ao CRM</b>. Hoje ela não é medível: só passa a ser depois que a instrumentação for consertada.</div>
+  </div>
+</section>
+
+<section id="s10" class="reveal">
+  <div class="wrap">
+    <div class="eyebrow"><span class="num">10</span><span class="lbl">Roadmap</span></div>
+    <h2>Fundação primeiro. Sofisticação depois.</h2>
+
+    <div class="phase"><span class="pill foundation">P0</span><h3>Fundação — sem isto, nada é confiável</h3></div>
+    <div class="tbl"><table>
+      <thead><tr><th>Item</th><th>Esforço</th><th>Impacto</th><th>Dependências</th><th>Prioridade</th></tr></thead>
+      <tbody>
+        <tr><td>Higienização da base + consentimento</td><td>Médio</td><td>Alto</td><td>HubSpot</td><td>P0</td></tr>
+        <tr><td>Instrumentar eventos (simulador, agenda) via GTM/API</td><td>Alto</td><td>Muito alto</td><td>TI/Garupa, GTM, HubSpot</td><td>P0</td></tr>
+        <tr><td>Estágios de funil + lead score + SLA de handoff</td><td>Médio</td><td>Alto</td><td>Comercial, HubSpot</td><td>P0</td></tr>
+        <tr><td>Fechar o loop do resultado do consultor no CRM</td><td>Alto</td><td>Muito alto</td><td>Inside Sales, HubSpot</td><td>P0</td></tr>
+      </tbody>
+    </table></div>
+
+    <div class="phase"><span class="pill">FASE 1</span><h3>Quick wins — impacto imediato, dado simples</h3></div>
+    <div class="tbl"><table>
+      <thead><tr><th>Fluxo</th><th>Esforço</th><th>Impacto</th><th>Dependências</th><th>Prioridade</th></tr></thead>
+      <tbody>
+        <tr><td>Boas-vindas (leads)</td><td>Baixo</td><td>Médio-alto</td><td>Base limpa</td><td>Alta</td></tr>
+        <tr><td><span class="star">★</span> Simulação abandonada</td><td>Médio</td><td>Muito alto</td><td>Evento de simulação</td><td>Alta</td></tr>
+        <tr><td>Agendamento abandonado + no-show</td><td>Baixo-médio</td><td>Alto</td><td>Evento de agenda</td><td>Alta</td></tr>
+        <tr><td><span class="star">★</span> Onboarding de cliente</td><td>Médio</td><td>Muito alto</td><td>Dado da venda no CRM</td><td>Alta</td></tr>
+        <tr><td>Régua de pagamento (básica)</td><td>Médio</td><td>Alto</td><td>Dado de vencimento</td><td>Alta</td></tr>
+      </tbody>
+    </table></div>
+
+    <div class="phase"><span class="pill">FASE 2</span><h3>Automações intermediárias</h3></div>
+    <div class="tbl"><table>
+      <thead><tr><th>Fluxo</th><th>Esforço</th><th>Impacto</th><th>Dependências</th><th>Prioridade</th></tr></thead>
+      <tbody>
+        <tr><td>Trilhas por produto + quebra de objeções</td><td>Médio</td><td>Alto</td><td>Segmentação por interesse</td><td>Média</td></tr>
+        <tr><td>Reengajamento / winback (leads)</td><td>Baixo</td><td>Médio</td><td>Recência</td><td>Média</td></tr>
+        <tr><td>Dunning multicanal + alerta consultor</td><td>Médio</td><td>Muito alto</td><td>Integração WhatsApp/SMS</td><td>Alta</td></tr>
+        <tr><td><span class="star">★</span> Programa de indicação (v1)</td><td>Médio-alto</td><td>Alto</td><td>NPS + mecânica de referral</td><td>Alta</td></tr>
+        <tr><td>NPS/CSAT nos marcos</td><td>Baixo-médio</td><td>Médio-alto</td><td>Ferramenta de pesquisa</td><td>Média</td></tr>
+        <tr><td>Assembleia + educação de lance</td><td>Médio</td><td>Alto</td><td>Dado de grupo/assembleia</td><td>Média</td></tr>
+      </tbody>
+    </table></div>
+
+    <div class="phase"><span class="pill">FASE 3</span><h3>Lifecycle avançado — alta personalização</h3></div>
+    <div class="tbl"><table>
+      <thead><tr><th>Capacidade</th><th>Esforço</th><th>Impacto</th><th>Dependências</th><th>Prioridade</th></tr></thead>
+      <tbody>
+        <tr><td>Lead score preditivo / propensão</td><td>Alto</td><td>Alto</td><td>Volume de dado, IA aplicada</td><td>Média</td></tr>
+        <tr><td>Probabilidade de contemplação → gatilhos</td><td>Alto</td><td>Alto</td><td>Dado de grupos, data science</td><td>Média</td></tr>
+        <tr><td>Cross/up-sell orquestrado por LTV/RFV</td><td>Alto</td><td>Muito alto</td><td>RFV/LTV no CRM</td><td>Alta</td></tr>
+        <tr><td>Personalização de conteúdo por IA</td><td>Alto</td><td>Médio-alto</td><td>IA aplicada, governança</td><td>Média</td></tr>
+        <tr><td>Atribuição unificada (paga + CRM) + MMM</td><td>Alto</td><td>Muito alto</td><td>Mensuração, Purple Metrics</td><td>Alta</td></tr>
+        <tr><td>Orquestração omnichannel em tempo real</td><td>Muito alto</td><td>Alto</td><td>CDP / maturidade tech</td><td>Baixa-média</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section id="final" class="closing reveal">
+  <div class="wrap">
+    <div class="eyebrow"><span class="num">→</span><span class="lbl">Visão consolidada</span></div>
+    <h2>Tudo conectado</h2>
+    <p class="big">O Lifecycle pega mídia de marca cara e leads de topo e transforma em <span class="red">relações de anos que se auto-alimentam</span> — onde cada contemplação vira uma nova cota e uma indicação.</p>
+
+    <div class="diagram">
+      <pre class="mermaid">
+flowchart TD
+    subgraph TOPO["AQUISICAO"]
+        PAID[Midia Paga] --> SITE[Site e Simulador]
+        SEO[SEO e Conteudo] --> SITE
+        IND2[Indicacoes] --> SITE
+    end
+    SITE --> LEADCRM[(CRM - HubSpot)]
+    subgraph LEADS["LIFECYCLE DE LEADS"]
+        LEADCRM --> WELCOME[Boas-vindas] --> NURT[Nurturing e Trilhas] --> RECUP[Recuperacao de simulacao e agendamento] --> SCORE[Lead Score]
+    end
+    SCORE -->|MQL + SLA| HUMANO[Consultor e Inside Sales]
+    HUMANO -->|resultado volta ao CRM| LEADCRM
+    HUMANO --> VENDA[Venda e Adesao] --> CLICRM[(Perfil de Cliente)]
+    subgraph CLIENTES["LIFECYCLE DE CLIENTES"]
+        CLICRM --> ONBO[Onboarding] --> RETEN[Retencao - adimplencia e educacao] --> LANCE[Educacao de Lance] --> CONTE[Contemplacao] --> PROMOTOR[Cliente Promotor]
+    end
+    PROMOTOR -->|cross-sell nova cota| HUMANO
+    PROMOTOR -->|indicacao| IND2
+    RETEN -.->|risco| DUNNING[Dunning e Retencao] -.-> RETEN
+    subgraph MEDICAO["MENSURACAO - camada transversal"]
+        ATRIB[Atribuicao e MMM] --- KPI[KPIs e Receita Influenciada]
+    end
+    LEADS -.-> MEDICAO
+    CLIENTES -.-> MEDICAO
+    HUMANO -.-> MEDICAO
+      </pre>
+      <div class="dcap">Fig. 4 — Arquitetura completa de Lifecycle</div>
+    </div>
+
+    <p>Mas todo esse motor depende de uma coisa: instrumentar os eventos, fechar o loop do consultor no CRM e medir a receita influenciada. Sem a fundação, os fluxos rodam no escuro. Com ela, o Lifecycle vira o ativo de eficiência que sustenta a tese de crescimento — e de IPO.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">Ademicon <span class="dot">·</span> Growth Marketing <span class="dot">·</span> Arquitetura de Lifecycle v1.0 <span class="dot">·</span> documento interno</div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>
+  try{
+    mermaid.initialize({
+      startOnLoad:true,
+      theme:'base',
+      themeVariables:{
+        primaryColor:'#ffffff',
+        primaryTextColor:'#0E0E0E',
+        primaryBorderColor:'#E30613',
+        lineColor:'#0E0E0E',
+        tertiaryColor:'#F5F4F2',
+        fontFamily:'Inter, sans-serif',
+        fontSize:'13px',
+        clusterBkg:'#FFFFFF',
+        clusterBorder:'#E2E0DB'
+      },
+      flowchart:{curve:'basis',useMaxWidth:true}
+    });
+  }catch(e){}
+
+  document.querySelectorAll('tbody td').forEach(function(td){
+    var t = td.textContent.trim();
+    if(t === 'Crítica'){ td.innerHTML = '<span class="badge crit">Crítica</span>'; }
+    else if(t === 'P0'){ td.innerHTML = '<span class="badge p0">P0</span>'; }
+    else if(t === 'Muito alto'){ td.innerHTML = '<span class="badge hi">Muito alto</span>'; }
+  });
+
+  var rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!rm && 'IntersectionObserver' in window){
+    var obs = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){ if(en.isIntersecting){ en.target.classList.add('in'); obs.unobserve(en.target);} });
+    },{threshold:0.08});
+    document.querySelectorAll('.reveal').forEach(function(el){ obs.observe(el); });
+  } else {
+    document.querySelectorAll('.reveal').forEach(function(el){ el.classList.add('in'); });
+  }
+</script>
+</body>
+</html>
